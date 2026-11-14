@@ -13,8 +13,7 @@ import {
   ScrollReveal,
   SocialMedia,
   AuroraBlobs,
-  Particles,
-  NoiseOverlay,
+  Rain,
   useScrollReveal,
   BackToTop,
   useToast,
@@ -101,9 +100,9 @@ function HeroSection() {
   return (
     <section
       id="home"
-      className="min-h-screen flex items-center justify-center px-6 pt-24"
+      className="min-h-screen flex items-start justify-center px-6 pt-56"
     >
-      <div className="max-w-3xl w-full text-center">
+      <div className="max-w-3xl w-full text-center -mt-6">
         <ScrollReveal animation="fade-up">
           <span className="section-label block mb-4">{t("hero.role")}</span>
         </ScrollReveal>
@@ -366,7 +365,7 @@ function AppContent() {
     <>
       <AuroraBlobs />
       <BackToTop />
-      <Particles count={100} opacity={0.3} />
+      <Rain lightning count={100} opacity={0.3} />
 
       <Navbar
         brand={
