@@ -94,6 +94,21 @@ function lookup(lang: string, path: string): string {
   return typeof node === "string" ? node : path;
 }
 
+function retroHref(language: string): string {
+  return `98/${language === "en" ? "index" : language}.html`;
+}
+
+function isWeakDevice(): boolean {
+  const nav = navigator as Navigator & {
+    deviceMemory?: number;
+    connection?: { saveData?: boolean; effectiveType?: string };
+  };
+  if (nav.deviceMemory !== undefined && nav.deviceMemory <= 2) return true;
+  if (nav.hardwareConcurrency > 0 && nav.hardwareConcurrency <= 2) return true;
+  if (nav.connection?.saveData) return true;
+  return /2g/.test(nav.connection?.effectiveType ?? "");
+}
+
 function retroHintSeen(): boolean {
   try {
     return sessionStorage.getItem(RETRO_HINT_KEY) === "1";
@@ -360,18 +375,45 @@ function Footer() {
   );
 }
 
+function RetroButton() {
+  const { t, language } = useI18n();
+  return (
+    <span title={t("retro.suggest")} className="inline-flex">
+      <Button
+        as="a"
+        href={retroHref(language)}
+        variant="glass"
+        size="sm"
+        className="h-8! w-8! min-w-0! rounded-full! p-0! font-mono text-[11px] font-bold"
+      >
+        98
+      </Button>
+    </span>
+  );
+}
+
 function RetroHint() {
   const { t, language } = useI18n();
+  const [weak] = useState(isWeakDevice);
   const [seen] = useState(retroHintSeen);
   const [visible, setVisible] = useState(false);
   const [done, setDone] = useState(seen);
 
+  const close = useCallback(() => {
+    setVisible(false);
+    setTimeout(() => setDone(true), 700);
+  }, []);
+
   useEffect(() => {
     if (seen) return;
-    const show = setTimeout(() => {
-      setVisible(true);
-      markRetroHintSeen();
-    }, 2500);
+    const show = setTimeout(
+      () => {
+        setVisible(true);
+        markRetroHintSeen();
+      },
+      weak ? 1500 : 2500,
+    );
+    if (weak) return () => clearTimeout(show);
     const hide = setTimeout(() => setVisible(false), 10500);
     const remove = setTimeout(() => setDone(true), 11200);
     return () => {
@@ -379,13 +421,17 @@ function RetroHint() {
       clearTimeout(hide);
       clearTimeout(remove);
     };
-  }, [seen]);
+  }, [seen, weak]);
 
   if (done) return null;
 
   return (
     <div
-      className={`fixed bottom-6 left-6 z-50 flex items-center gap-3 rounded-2xl border border-[var(--color-border-primary)] bg-[var(--color-bg-primary)]/80 py-2 ps-2 pe-4 shadow-lg backdrop-blur-md transition-all duration-700 ${
+      className={`fixed bottom-6 left-6 z-50 flex items-center gap-3 rounded-2xl border bg-[var(--color-bg-primary)]/80 py-2 ps-2 pe-3 shadow-lg backdrop-blur-md transition-all duration-700 ${
+        weak
+          ? "border-[var(--color-primary)]"
+          : "border-[var(--color-border-primary)]"
+      } ${
         visible
           ? "translate-y-0 opacity-100"
           : "pointer-events-none translate-y-6 opacity-0"
@@ -393,16 +439,26 @@ function RetroHint() {
     >
       <Button
         as="a"
-        href={`?98&lang=${language}`}
+        href={retroHref(language)}
         variant="glass"
         glow="primary"
         size="sm"
       >
         <span className="font-mono font-bold tracking-widest">98</span>
       </Button>
-      <span className="max-w-[12rem] text-xs leading-snug text-[var(--color-text-secondary)]">
-        {t("retro.suggest")}
+      <span className="max-w-[13rem] text-xs leading-snug text-[var(--color-text-secondary)]">
+        {weak ? t("retro.weak") : t("retro.suggest")}
       </span>
+      {weak && (
+        <button
+          type="button"
+          onClick={close}
+          aria-label="Close"
+          className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-[var(--color-text-tertiary)] transition-colors hover:text-[var(--color-text-primary)]"
+        >
+          ×
+        </button>
+      )}
     </div>
   );
 }
@@ -456,8 +512,18 @@ function AppContent() {
           <LanguageChanger iconOnly size="sm" openUpward />
         }
         showThemeChanger
-        themeChanger={<ThemeChanger iconOnly size="sm" />}
-        themeChangerMobile={<ThemeChanger iconOnly size="sm" openUpward />}
+        themeChanger={
+          <div className="flex items-center gap-2">
+            <RetroButton />
+            <ThemeChanger iconOnly size="sm" />
+          </div>
+        }
+        themeChangerMobile={
+          <div className="flex items-center gap-2">
+            <RetroButton />
+            <ThemeChanger iconOnly size="sm" openUpward />
+          </div>
+        }
       />
 
       <main className="relative z-10">
