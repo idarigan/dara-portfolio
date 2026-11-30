@@ -236,7 +236,7 @@ function HeroSection() {
 
 function AboutSection() {
   const { t } = useI18n();
-  const { ref, isVisible } = useScrollReveal();
+  const { ref } = useScrollReveal();
 
   return (
     <section id="about" className="py-24 px-6" ref={ref}>
