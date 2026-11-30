@@ -49,7 +49,7 @@ export const fr = {
     subtitle:
       "Que ce soit pour un projet complet pour votre entreprise ou votre marque, pour améliorer un projet existant, ou simplement pour discuter d'une idée, n'hésitez pas à me contacter🗿",
     emailLabel: "E-mail",
-    sendEmail: "Envoyer un email",
+    sendDirectEmail: "Envoyer un email",
     sendMessage: "M'écrire sur Telegram",
   },
   footer: {
@@ -60,5 +60,10 @@ export const fr = {
     colNav: "Navigation",
     colContact: "Contact",
     colElsewhere: "Ailleurs",
+  },
+  retro: {
+    suggest: "Essayez la version 98, légère et cosy",
+    start: "Démarrer",
+    back: "Revenir à la version moderne",
   },
 };

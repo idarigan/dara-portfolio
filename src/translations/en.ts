@@ -60,4 +60,9 @@ export const en = {
     colContact: "Contact",
     colElsewhere: "Elsewhere",
   },
+  retro: {
+    suggest: "Try the light & cozy 98 version",
+    start: "Start",
+    back: "Back to modern",
+  },
 };

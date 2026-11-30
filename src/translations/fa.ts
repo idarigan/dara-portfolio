@@ -58,6 +58,11 @@ export const fa = {
     tagline: "مهندس نرم‌افزار، سازنده‌ی تجربه‌های وب سریع و قابل دسترس.",
     colNav: "مسیرها",
     colContact: "تماس",
-    colElsewhere: "جای دیگر",
+    colElsewhere: "جای دیگه",
+  },
+  retro: {
+    suggest: "برگرد به سال 1998، میخوای؟",
+    start: "بریم",
+    back: "نه باو چه کاریه",
   },
 };
