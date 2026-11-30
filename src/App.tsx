@@ -84,6 +84,16 @@ const RETRO_HINT_KEY = "retro-hint";
 /* =============================================
   HELPERS
   ============================================= */
+type NavigatorExtras = Navigator & {
+  deviceMemory?: number;
+  connection?: { saveData?: boolean; effectiveType?: string };
+  userAgentData?: {
+    getHighEntropyValues(
+      hints: string[],
+    ): Promise<{ platform?: string; platformVersion?: string }>;
+  };
+};
+
 function lookup(lang: string, path: string): string {
   const parts = path.split(".");
   let node: unknown = (translations as Record<string, unknown>)[lang];
@@ -98,11 +108,52 @@ function retroHref(language: string): string {
   return `98/${language === "en" ? "index" : language}.html`;
 }
 
+function versionOf(ua: string, pattern: RegExp): number | null {
+  const match = ua.match(pattern);
+  return match ? parseFloat(match[1]) : null;
+}
+
+function isOldSystem(): boolean {
+  const ua = navigator.userAgent;
+  if (/Windows Phone|BlackBerry|BB10|KAIOS|Symbian|Opera Mini/i.test(ua)) {
+    return true;
+  }
+
+  const android = versionOf(ua, /Android (\d+(?:\.\d+)?)/);
+  if (android !== null) return android < 9;
+
+  const ios = versionOf(ua, /(?:iPhone|iPad|iPod).*? OS (\d+)_/);
+  if (ios !== null) return ios < 12;
+
+  const windows = versionOf(ua, /Windows NT (\d+\.\d+)/);
+  if (windows !== null) return windows < 10;
+
+  const mac = ua.match(/Mac OS X (\d+)[._](\d+)/);
+  if (mac) return Number(mac[1]) === 10 && Number(mac[2]) < 14;
+
+  return false;
+}
+
+async function isOldSystemByHints(): Promise<boolean> {
+  const data = (navigator as NavigatorExtras).userAgentData;
+  if (!data) return false;
+  try {
+    const { platform = "", platformVersion = "" } =
+      await data.getHighEntropyValues(["platformVersion"]);
+    const [major, minor] = platformVersion.split(".").map(Number);
+    if (Number.isNaN(major)) return false;
+    if (platform === "Android") return major < 9;
+    if (platform === "Windows") return major < 1;
+    if (platform === "macOS") return major === 10 && minor < 14;
+    return false;
+  } catch {
+    return false;
+  }
+}
+
 function isWeakDevice(): boolean {
-  const nav = navigator as Navigator & {
-    deviceMemory?: number;
-    connection?: { saveData?: boolean; effectiveType?: string };
-  };
+  if (isOldSystem()) return true;
+  const nav = navigator as NavigatorExtras;
   if (nav.deviceMemory !== undefined && nav.deviceMemory <= 2) return true;
   if (nav.hardwareConcurrency > 0 && nav.hardwareConcurrency <= 2) return true;
   if (nav.connection?.saveData) return true;
@@ -394,7 +445,7 @@ function RetroButton() {
 
 function RetroHint() {
   const { t, language } = useI18n();
-  const [weak] = useState(isWeakDevice);
+  const [weak, setWeak] = useState(isWeakDevice);
   const [seen] = useState(retroHintSeen);
   const [visible, setVisible] = useState(false);
   const [done, setDone] = useState(seen);
@@ -403,6 +454,17 @@ function RetroHint() {
     setVisible(false);
     setTimeout(() => setDone(true), 700);
   }, []);
+
+  useEffect(() => {
+    if (seen || weak) return;
+    let active = true;
+    isOldSystemByHints().then((old) => {
+      if (active && old) setWeak(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, [seen, weak]);
 
   useEffect(() => {
     if (seen) return;
