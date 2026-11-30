@@ -62,7 +62,6 @@ export const en = {
   },
   retro: {
     suggest: "Try the light & cozy 98 version",
-    start: "Start",
-    back: "Back to modern",
+    weak: "Your device seems a bit slow. The light 98 version will run much smoother.",
   },
 };

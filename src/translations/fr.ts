@@ -63,7 +63,6 @@ export const fr = {
   },
   retro: {
     suggest: "Essayez la version 98, légère et cosy",
-    start: "Démarrer",
-    back: "Revenir à la version moderne",
+    weak: "Votre appareil semble un peu lent. La version 98 sera bien plus fluide.",
   },
 };
