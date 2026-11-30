@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Navbar,
   ThemeProvider,
@@ -79,6 +79,8 @@ const SKILLS = [
   "Supabase",
 ];
 
+const RETRO_HINT_KEY = "retro-hint";
+
 /* =============================================
   HELPERS
   ============================================= */
@@ -90,6 +92,22 @@ function lookup(lang: string, path: string): string {
     node = (node as Record<string, unknown>)[part];
   }
   return typeof node === "string" ? node : path;
+}
+
+function retroHintSeen(): boolean {
+  try {
+    return sessionStorage.getItem(RETRO_HINT_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function markRetroHintSeen() {
+  try {
+    sessionStorage.setItem(RETRO_HINT_KEY, "1");
+  } catch {
+    return;
+  }
 }
 
 /* =============================================
@@ -342,6 +360,53 @@ function Footer() {
   );
 }
 
+function RetroHint() {
+  const { t, language } = useI18n();
+  const [seen] = useState(retroHintSeen);
+  const [visible, setVisible] = useState(false);
+  const [done, setDone] = useState(seen);
+
+  useEffect(() => {
+    if (seen) return;
+    const show = setTimeout(() => {
+      setVisible(true);
+      markRetroHintSeen();
+    }, 2500);
+    const hide = setTimeout(() => setVisible(false), 10500);
+    const remove = setTimeout(() => setDone(true), 11200);
+    return () => {
+      clearTimeout(show);
+      clearTimeout(hide);
+      clearTimeout(remove);
+    };
+  }, [seen]);
+
+  if (done) return null;
+
+  return (
+    <div
+      className={`fixed bottom-6 left-6 z-50 flex items-center gap-3 rounded-2xl border border-[var(--color-border-primary)] bg-[var(--color-bg-primary)]/80 py-2 ps-2 pe-4 shadow-lg backdrop-blur-md transition-all duration-700 ${
+        visible
+          ? "translate-y-0 opacity-100"
+          : "pointer-events-none translate-y-6 opacity-0"
+      }`}
+    >
+      <Button
+        as="a"
+        href={`?98&lang=${language}`}
+        variant="glass"
+        glow="primary"
+        size="sm"
+      >
+        <span className="font-mono font-bold tracking-widest">98</span>
+      </Button>
+      <span className="max-w-[12rem] text-xs leading-snug text-[var(--color-text-secondary)]">
+        {t("retro.suggest")}
+      </span>
+    </div>
+  );
+}
+
 /* =============================================
   APP CONTENT
   ============================================= */
@@ -412,6 +477,8 @@ function AppContent() {
         showLabels={false}
         verticalOffset="50%"
       />
+
+      <RetroHint />
     </>
   );
 }
