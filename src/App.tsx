@@ -76,16 +76,6 @@ type NavigatorExtras = Navigator & {
   };
 };
 
-function lookup(lang: string, path: string): string {
-  const parts = path.split(".");
-  let node: unknown = (translations as Record<string, unknown>)[lang];
-  for (const part of parts) {
-    if (node == null) return path;
-    node = (node as Record<string, unknown>)[part];
-  }
-  return typeof node === "string" ? node : path;
-}
-
 function retroHref(language: string): string {
   return `98/${language === "en" ? "index" : language}.html`;
 }
