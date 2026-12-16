@@ -18,6 +18,9 @@ import {
   BackToTop,
   useToast,
   ToastProvider,
+  CharacterCard,
+  RocketIcon,
+  GradientRing,
 } from "dara-ui";
 import type { NavLink } from "dara-ui";
 import { translations } from "./translations";
@@ -35,31 +38,10 @@ const SOCIAL_LINKS = [
   },
 ];
 
-const PROJECTS = [
-  {
-    id: "202601",
-    titleKey: "projects.p1.title",
-    descKey: "projects.p1.desc",
-    tagKeys: ["projects.p1.tags.0", "projects.p1.tags.1"],
-    color: "primary" as const,
-    repoUrl: "https://github.com/idarigan/begooyar",
-  },
-  {
-    id: "202602",
-    titleKey: "projects.p2.title",
-    descKey: "projects.p2.desc",
-    tagKeys: ["projects.p2.tags.0", "projects.p2.tags.1", "projects.p2.tags.2"],
-    color: "primary" as const,
-    repoUrl: "https://github.com/idarigan/dara-ui",
-  },
-  {
-    id: "202603",
-    titleKey: "projects.p3.title",
-    descKey: "projects.p3.desc",
-    tagKeys: ["projects.p3.tags.0", "projects.p3.tags.1"],
-    color: "primary" as const,
-    repoUrl: "https://github.com/idarigan/broken-paper",
-  },
+export const PROJECTS = [
+  { key: "p1", tags: 2, color: "primary", repo: "begooyar" },
+  { key: "p2", tags: 3, color: "secondary", repo: "dara-ui" },
+  { key: "p3", tags: 2, color: "accent", repo: "broken-paper" },
 ];
 
 const SKILLS = [
@@ -184,51 +166,25 @@ function HeroSection() {
   return (
     <section
       id="home"
-      className="min-h-screen flex items-start justify-center px-6 pt-56"
+      className="relative isolate min-h-screen flex flex-col items-center justify-center px-6 text-center"
     >
-      <div className="max-w-3xl w-full text-center -mt-6">
-        <ScrollReveal animation="fade-up">
-          <span className="section-label block mb-4">{t("hero.role")}</span>
-        </ScrollReveal>
-        <ScrollReveal animation="fade-up" delay={80}>
-          <h1 className="font-heading text-5xl md:text-7xl mb-6 tracking-tight leading-[1.1] text-[var(--color-text-secondary)]">
-            {t("hero.greetingPrefix")}{" "}
-            <span className="font-bold text-gradient-hero">
-              {t("hero.name")}
-            </span>
-            {t("hero.greetingSuffix") && <> {t("hero.greetingSuffix")}</>}
-          </h1>
-        </ScrollReveal>
-        <ScrollReveal animation="fade-up" delay={160}>
-          <p className="text-lg md:text-xl text-[var(--color-text-secondary)] max-w-2xl mx-auto leading-relaxed mb-8">
-            {t("hero.tagline")}
-          </p>
-        </ScrollReveal>
-        <ScrollReveal animation="fade-up" delay={240}>
-          <div className="flex flex-wrap gap-3 justify-center">
-            <Button
-              variant="primary"
-              glow="primary"
-              onClick={() =>
-                document
-                  .getElementById("projects")
-                  ?.scrollIntoView({ behavior: "smooth" })
-              }
-            >
-              {t("hero.viewWork")}
-            </Button>
-            <Button
-              variant="glass"
-              onClick={() =>
-                document
-                  .getElementById("contact")
-                  ?.scrollIntoView({ behavior: "smooth" })
-              }
-            >
-              {t("hero.contactMe")}
-            </Button>
-          </div>
-        </ScrollReveal>
+      <GradientRing size={320} />
+      <span className="section-label block mb-4">{t("hero.role")}</span>
+      <h1 className="font-heading text-5xl md:text-7xl mb-6 leading-[1.2]">
+        {t("hero.greetingPrefix")}{" "}
+        <span className="font-bold text-gradient-hero">{t("hero.name")}</span>{" "}
+        {t("hero.greetingSuffix")}
+      </h1>
+      <p className="max-w-2xl mb-8 text-lg text-[var(--color-text-secondary)]">
+        {t("hero.tagline")}
+      </p>
+      <div className="flex flex-wrap justify-center gap-3">
+        <Button as="a" href="#projects" glow="primary">
+          {t("hero.viewWork")}
+        </Button>
+        <Button as="a" href="#contact" variant="glass">
+          {t("hero.contactMe")}
+        </Button>
       </div>
     </section>
   );
@@ -274,50 +230,42 @@ function AboutSection() {
 }
 
 function ProjectsSection() {
-  const { t, language } = useI18n();
+  const { t } = useI18n();
   return (
-    <section id="projects" className="py-24 px-6">
-      <div className="max-w-5xl mx-auto">
-        <ScrollReveal animation="fade-up">
-          <h2 className="font-heading text-3xl md:text-4xl font-bold mb-12 text-center">
-            {t("projects.title")}
-          </h2>
-        </ScrollReveal>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-          {PROJECTS.map((project, i) => (
-            <ScrollReveal key={project.id} animation="fade-up" delay={i * 120}>
-              <Card float glow={project.color} className="h-full">
-                <div className="flex flex-col gap-3 h-full">
-                  <h3 className="font-heading text-xl font-bold">
-                    {t(project.titleKey)}
-                  </h3>
-                  <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed flex-1">
-                    {t(project.descKey)}
-                  </p>
-                  <div className="flex flex-wrap gap-1.5 mt-2">
-                    {project.tagKeys.map((tagKey) => (
-                      <Badge key={tagKey} variant="secondary" size="sm" outline>
-                        {lookup(language, tagKey)}
-                      </Badge>
-                    ))}
-                  </div>
-                  <div className="mt-3">
-                    <Button
-                      as="a"
-                      href={project.repoUrl}
-                      variant="outline"
-                      size="sm"
-                      fullWidth
-                    >
-                      {t("projects.viewRepo")}
-                    </Button>
-                  </div>
-                </div>
-              </Card>
-            </ScrollReveal>
-          ))}
-        </div>
+    <section id="projects" className="max-w-4xl mx-auto px-6 pt-32 pb-24">
+      <h1 className="font-heading text-4xl md:text-6xl font-bold text-center text-gradient-hero">
+        {t("projects.title")}
+      </h1>
+      <p className="mt-4 mb-12 text-center text-[var(--color-text-secondary)]">
+        {t("projects.all")}
+      </p>
+      <div className="flex flex-col gap-8">
+        {PROJECTS.map((project) => (
+          <ScrollReveal key={project.key}>
+            <CharacterCard
+              layout="horizontal"
+              color={project.color}
+              icon={<RocketIcon />}
+              name={t(`projects.${project.key}.title`)}
+              quote={t(`projects.${project.key}.desc`)}
+              traits={Array.from({ length: project.tags }, (_, i) =>
+                t(`projects.${project.key}.tags.${i}`),
+              )}
+              footer={
+                <Button
+                  as="a"
+                  href={`https://github.com/idarigan/${project.repo}`}
+                  target="_blank"
+                  variant="outline"
+                  size="sm"
+                  fullWidth
+                >
+                  {t("projects.viewRepo")}
+                </Button>
+              }
+            />
+          </ScrollReveal>
+        ))}
       </div>
     </section>
   );
@@ -393,7 +341,7 @@ function ContactSection() {
                   variant="primary"
                   glow="primary"
                   onClick={() => {
-                    window.open("https://t.me/imodasaku", "_blank");
+                    window.open("https://t.me/daramord", "_blank");
                   }}
                 >
                   {t("contact.sendMessage")}
@@ -433,7 +381,7 @@ function RetroButton() {
       <Button
         as="a"
         href={retroHref(language)}
-        variant="glass"
+        variant="outline"
         size="sm"
         className="h-8! w-8! min-w-0! rounded-full! p-0! font-mono text-[11px] font-bold"
       >
@@ -576,14 +524,14 @@ function AppContent() {
         showThemeChanger
         themeChanger={
           <div className="flex items-center gap-2">
-            <RetroButton />
             <ThemeChanger iconOnly size="sm" />
+            <RetroButton />
           </div>
         }
         themeChangerMobile={
           <div className="flex items-center gap-2">
-            <RetroButton />
             <ThemeChanger iconOnly size="sm" openUpward />
+            <RetroButton />
           </div>
         }
       />

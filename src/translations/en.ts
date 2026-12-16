@@ -25,6 +25,7 @@ export const en = {
   projects: {
     title: "What I've Built",
     viewRepo: "View repository",
+    all: "Every project in one place.",
     p1: {
       title: "BegooYar",
       desc: "Ever wanted to say something somewhere without anyone knowing it was you? That's exactly where BegooYar comes in.",
@@ -51,6 +52,23 @@ export const en = {
     emailLabel: "Email",
     sendDirectEmail: "Send email",
     sendMessage: "Message on Telegram",
+    toastCopied: "Email copied.",
+    toastCopyFailed: "Could not copy email.",
+  },
+  roles: {
+    title: "What I do",
+    web: {
+      title: "Full Stack Web Developer",
+      desc: "Websites and web apps, from interface to database.",
+    },
+    mobile: {
+      title: "Mobile Developer",
+      desc: "Apps that feel at home on your phone.",
+    },
+    ai: {
+      title: "AI Engineer",
+      desc: "Putting AI to work inside real products.",
+    },
   },
   footer: {
     copyright: "© 2026 Dara. All rights reserved.",
