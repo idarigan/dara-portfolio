@@ -42,6 +42,12 @@ export const PROJECTS = [
   { key: "p1", tags: 2, color: "primary", repo: "begooyar" },
   { key: "p2", tags: 3, color: "secondary", repo: "dara-ui" },
   { key: "p3", tags: 2, color: "accent", repo: "broken-paper" },
+  {
+    key: "p4",
+    tags: 3,
+    color: "primary",
+    repo: "365goneby",
+  },
 ];
 
 const SKILLS = [

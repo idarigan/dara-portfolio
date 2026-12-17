@@ -25,6 +25,7 @@ export const en = {
   projects: {
     title: "What I've Built",
     viewRepo: "View repository",
+    viewProject: "View live project",
     all: "Every project in one place.",
     p1: {
       title: "BegooYar",
@@ -40,6 +41,11 @@ export const en = {
       title: "Broken Paper",
       desc: "Like any blog platform, you can write and publish your own content here. You can also take it further and use it for things like news sites, catalogs, and more.",
       tags: ["Next", "PostgreSQL"],
+    },
+    p4: {
+      title: "365 Gone By",
+      desc: "When your birthday or New Year's comes around, instead of reflecting on your year on your own, you come here, check off the things you've done, and see your results.",
+      tags: ["React", "JavaScript", "Vite"],
     },
   },
   skills: {
